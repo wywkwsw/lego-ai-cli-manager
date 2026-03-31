@@ -1,0 +1,340 @@
+.lego-map-root {
+  --lego-tile-w: 168px;
+  --lego-tile-h: 148px;
+  --lego-base-green: #1a6b3a;
+  --lego-base-green-light: #228b4a;
+  --lego-base-green-dark: #0f4d28;
+  --lego-grid-line: rgba(255, 255, 255, 0.06);
+  --lego-grid-dot: rgba(255, 255, 255, 0.12);
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px;
+}
+
+/* Infinite canvas viewport */
+.lego-map-viewport {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-height: 400px;
+  border-radius: 16px;
+  border: 1px solid var(--color-lego-border, #2d3a52);
+  background: var(--color-lego-darker, #0f0f1a);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.lego-map-viewport.is-grabbing {
+  cursor: grabbing;
+}
+
+.lego-map-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Zoom controls toolbar */
+.lego-canvas-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  background: rgba(22, 33, 62, 0.7);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--color-lego-border, #2d3a52);
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.lego-ctrl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-lego-text-dim, #94a3b8);
+  cursor: pointer;
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.lego-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-lego-text, #e2e8f0);
+}
+
+.lego-ctrl-btn:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.lego-ctrl-btn-text {
+  width: auto;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.lego-ctrl-zoom {
+  min-width: 42px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-lego-text, #e2e8f0);
+  font-variant-numeric: tabular-nums;
+}
+
+.lego-ctrl-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--color-lego-border, #2d3a52);
+}
+
+.lego-map-stage {
+  position: relative;
+  min-width: 900px;
+  min-height: 560px;
+  padding: 120px 100px 160px;
+  perspective: 2000px;
+  perspective-origin: 50% 40%;
+}
+
+.lego-world {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  transform-style: preserve-3d;
+  transform: rotateX(55deg) rotateZ(-45deg);
+  transform-origin: center center;
+}
+
+.lego-baseplate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  height: 140%;
+  margin-left: -70%;
+  margin-top: -70%;
+  border-radius: 8px;
+  background-color: var(--lego-base-green);
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--lego-grid-dot) 1px, transparent 0),
+    linear-gradient(90deg, var(--lego-grid-line) 1px, transparent 1px),
+    linear-gradient(var(--lego-grid-line) 1px, transparent 1px),
+    repeating-linear-gradient(
+      135deg,
+      transparent,
+      transparent 18px,
+      rgba(0, 0, 0, 0.04) 18px,
+      rgba(0, 0, 0, 0.04) 19px
+    );
+  background-size:
+    24px 24px,
+    48px 48px,
+    48px 48px,
+    auto;
+  box-shadow:
+    0 0 0 3px var(--lego-base-green-dark),
+    0 24px 48px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.lego-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, var(--lego-tile-w));
+  grid-auto-rows: var(--lego-tile-h);
+  gap: 8px 4px;
+  justify-content: center;
+  align-content: center;
+  padding: 48px 32px 64px;
+  margin: 0 auto;
+  max-width: 1100px;
+}
+
+.lego-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  border-radius: 6px;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease,
+    background 0.25s ease;
+  animation: lego-tile-bob 4.5s ease-in-out infinite;
+}
+
+.lego-tile:nth-child(3n) {
+  animation-delay: -1.2s;
+}
+.lego-tile:nth-child(3n + 2) {
+  animation-delay: -2.4s;
+}
+
+.lego-tile:hover {
+  z-index: 2;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 0 24px rgba(0, 180, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.lego-tile-label {
+  margin-top: 4px;
+  max-width: 140px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-lego-text, #e2e8f0);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lego-tile-add {
+  justify-content: center;
+  padding-bottom: 0;
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.15);
+  min-height: 120px;
+  cursor: pointer;
+  animation: none;
+}
+
+.lego-tile-add:hover {
+  border-color: rgba(0, 108, 183, 0.55);
+  box-shadow: 0 0 20px rgba(0, 108, 183, 0.2);
+}
+
+@keyframes lego-tile-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.lego-deco-tree {
+  position: absolute;
+  z-index: 0;
+  width: 22px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.lego-deco-tree::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 14px;
+  background: linear-gradient(90deg, #3d2914, #5c3d1e);
+  border-radius: 2px;
+}
+
+.lego-deco-tree::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-bottom: 26px solid #15803d;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.lego-deco-flower {
+  position: absolute;
+  z-index: 0;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.lego-deco-flower::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #f472b6 35%, #ec4899 36%, transparent 37%),
+    radial-gradient(circle at 30% 30%, #fde047 0 25%, transparent 26%);
+  border-radius: 50%;
+  transform: rotate(0deg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.lego-deco-flower::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  background: #166534;
+  border-radius: 1px;
+}
+
+.lego-path {
+  position: absolute;
+  z-index: 0;
+  height: 12px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(234, 179, 8, 0.25) 0 10px,
+    rgba(0, 0, 0, 0.12) 10px 14px
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.lego-add-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.lego-add-dialog {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  border: 1px solid var(--color-lego-border, #2d3a52);
+  background: var(--color-lego-surface, #16213e);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}

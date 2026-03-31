@@ -1,0 +1,106 @@
+.lego-house {
+  position: relative;
+  display: inline-block;
+  width: 120px;
+  cursor: pointer;
+  transform-origin: center bottom;
+}
+
+.lego-house svg {
+  display: block;
+  width: 120px;
+  height: 140px;
+}
+
+.lego-house-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: -12px;
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lego-house[data-selected='true'] .lego-house-glow,
+.lego-house[data-active='true'] .lego-house-glow {
+  opacity: 1;
+}
+
+.lego-smoke {
+  pointer-events: none;
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  width: 28px;
+  height: 48px;
+  overflow: visible;
+}
+
+.lego-smoke span {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.45);
+  animation: lego-smoke-rise 2.4s ease-out infinite;
+}
+
+.lego-smoke span:nth-child(2) {
+  animation-delay: 0.5s;
+  width: 8px;
+  height: 8px;
+  margin-left: -6px;
+}
+
+.lego-smoke span:nth-child(3) {
+  animation-delay: 1s;
+  width: 12px;
+  height: 12px;
+  margin-left: -8px;
+}
+
+@keyframes lego-smoke-rise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-44px) scale(1.4);
+    opacity: 0;
+  }
+}
+
+.lego-activity-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+  animation: lego-pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes lego-pulse-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+.lego-house-lift {
+  transition: filter 0.2s ease;
+}
+
+.lego-house:hover .lego-house-lift {
+  filter: brightness(1.08);
+}

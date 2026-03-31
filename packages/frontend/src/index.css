@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lego-red: #E3000B;
+  --color-lego-blue: #006CB7;
+  --color-lego-yellow: #FFD700;
+  --color-lego-green: #00852B;
+  --color-lego-orange: #F97316;
+  --color-lego-purple: #8B5CF6;
+  --color-lego-dark: #1A1A2E;
+  --color-lego-darker: #0F0F1A;
+  --color-lego-surface: #16213E;
+  --color-lego-surface-light: #1E2D4A;
+  --color-lego-text: #E2E8F0;
+  --color-lego-text-dim: #94A3B8;
+  --color-lego-border: #2D3A52;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--color-lego-darker);
+  color: var(--color-lego-text);
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}

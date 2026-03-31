@@ -1,0 +1,9 @@
+.ace-tool/
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+.vite/
+*.tsbuildinfo
