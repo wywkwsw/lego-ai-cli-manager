@@ -85,10 +85,19 @@ export function useInfiniteCanvas(): UseInfiniteCanvasReturn {
     const content = contentRef.current;
     if (!viewport || !content) return;
 
+    const world = content.querySelector(".lego-world");
+    const target = world ?? content;
+    const targetRect = target.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+
+    const cw = targetRect.width / stateRef.current.scale;
+    const ch = targetRect.height / stateRef.current.scale;
+    const offsetX =
+      (targetRect.left - contentRect.left) / stateRef.current.scale;
+    const offsetY = (targetRect.top - contentRect.top) / stateRef.current.scale;
+
     const vw = viewport.clientWidth;
     const vh = viewport.clientHeight;
-    const cw = content.scrollWidth;
-    const ch = content.scrollHeight;
 
     if (cw === 0 || ch === 0) return;
 
@@ -97,8 +106,8 @@ export function useInfiniteCanvas(): UseInfiniteCanvasReturn {
     const scaleY = (vh - padding * 2) / ch;
     const ns = clampScale(Math.min(scaleX, scaleY, 1.2));
 
-    const nx = (vw - cw * ns) / 2;
-    const ny = (vh - ch * ns) / 2;
+    const nx = (vw - cw * ns) / 2 - offsetX * ns;
+    const ny = (vh - ch * ns) / 2 - offsetY * ns;
     setState({ x: nx, y: ny, scale: ns });
   }, []);
 
@@ -108,7 +117,7 @@ export function useInfiniteCanvas(): UseInfiniteCanvasReturn {
     const target = e.target as HTMLElement;
     if (
       target.closest(
-        'button, input, select, textarea, [role="button"], a, .lego-add-dialog',
+        'button, input, select, textarea, [role="button"], a, .lego-add-dialog, .lego-add-overlay',
       )
     )
       return;

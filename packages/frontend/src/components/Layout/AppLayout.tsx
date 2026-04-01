@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion';
-import { useMemo, useState, type ReactNode } from 'react';
-import { useWebSocket } from '@/hooks/useWebSocket';
-import { useSessionStore } from '@/stores/sessionStore';
+import { motion } from "framer-motion";
+import { useMemo, useState, type ReactNode } from "react";
+import { useWebSocket } from "@/hooks/useWebSocket";
+import { useSessionStore } from "@/stores/sessionStore";
 
 type AppLayoutProps = {
   children: ReactNode;
@@ -14,26 +14,23 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
   const setActiveSession = useSessionStore((s) => s.setActiveSession);
   const activeSessionId = useSessionStore((s) => s.activeSessionId);
 
-  const sessionList = useMemo(
-    () => Array.from(sessions.values()),
-    [sessions],
-  );
+  const sessionList = useMemo(() => Array.from(sessions.values()), [sessions]);
 
   const statusLabel =
-    status === 'open'
-      ? 'Connected'
-      : status === 'connecting'
-        ? 'Connecting…'
-        : status === 'error'
-          ? 'Connection error'
-          : 'Disconnected';
+    status === "open"
+      ? "Connected"
+      : status === "connecting"
+        ? "Connecting…"
+        : status === "error"
+          ? "Connection error"
+          : "Disconnected";
 
   const statusDot =
-    status === 'open'
-      ? 'bg-lego-green'
-      : status === 'connecting'
-        ? 'bg-lego-yellow animate-pulse'
-        : 'bg-lego-red';
+    status === "open"
+      ? "bg-lego-green"
+      : status === "connecting"
+        ? "bg-lego-yellow animate-pulse"
+        : "bg-lego-red";
 
   return (
     <div className="flex h-screen min-h-0 flex-col bg-lego-darker text-lego-text">
@@ -56,15 +53,20 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
           onClick={() => setSidebarOpen((o) => !o)}
           className="rounded-md border border-lego-border bg-lego-surface px-3 py-1.5 text-sm text-lego-text transition hover:bg-lego-surface-light"
         >
-          {sidebarOpen ? 'Hide sessions' : 'Show sessions'}
+          {sidebarOpen ? "Hide sessions" : "Show sessions"}
         </button>
       </header>
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <motion.aside
+          aria-hidden={!sidebarOpen}
+          {...(!sidebarOpen ? { inert: true as unknown as boolean } : {})}
           initial={false}
-          animate={{ width: sidebarOpen ? 240 : 0, opacity: sidebarOpen ? 1 : 0 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+          animate={{
+            width: sidebarOpen ? 240 : 0,
+            opacity: sidebarOpen ? 1 : 0,
+          }}
+          transition={{ type: "spring", stiffness: 320, damping: 32 }}
           className="flex shrink-0 flex-col overflow-hidden border-r border-lego-border bg-lego-surface"
         >
           <div className="w-60 shrink-0 overflow-y-auto p-3">
@@ -82,8 +84,8 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
                       onClick={() => setActiveSession(sess.id)}
                       className={`w-full rounded-md px-2 py-2 text-left text-sm transition ${
                         activeSessionId === sess.id
-                          ? 'bg-lego-blue/30 text-lego-text ring-1 ring-lego-blue'
-                          : 'text-lego-text-dim hover:bg-lego-surface-light hover:text-lego-text'
+                          ? "bg-lego-blue/30 text-lego-text ring-1 ring-lego-blue"
+                          : "text-lego-text-dim hover:bg-lego-surface-light hover:text-lego-text"
                       }`}
                     >
                       <div className="font-mono text-xs text-lego-text">
@@ -112,7 +114,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
           <span>{statusLabel}</span>
           {sessionList.length > 0 && (
             <span className="ml-3 rounded-full bg-lego-surface px-2 py-0.5 text-[10px]">
-              {sessionList.filter((s) => s.status === 'running').length} active
+              {sessionList.filter((s) => s.status === "running").length} active
             </span>
           )}
         </div>

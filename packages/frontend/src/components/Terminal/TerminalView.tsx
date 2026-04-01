@@ -1,14 +1,19 @@
-import { useEffect } from 'react';
-import { useWebSocket } from '@/hooks/useWebSocket';
-import { useTerminal } from '@/hooks/useTerminal';
-import { useSessionStore } from '@/stores/sessionStore';
+import { useEffect } from "react";
+import { useWebSocket } from "@/hooks/useWebSocket";
+import { useTerminal } from "@/hooks/useTerminal";
+import { useSessionStore } from "@/stores/sessionStore";
 
 type TerminalViewProps = {
   sessionId: string;
   onClose: () => void;
+  headless?: boolean;
 };
 
-export const TerminalView = ({ sessionId, onClose }: TerminalViewProps) => {
+export const TerminalView = ({
+  sessionId,
+  onClose,
+  headless = false,
+}: TerminalViewProps) => {
   const { send } = useWebSocket();
   const { terminalRef, fitTerminal } = useTerminal(sessionId);
   const entry = useSessionStore((s) => s.sessions.get(sessionId));
@@ -19,9 +24,21 @@ export const TerminalView = ({ sessionId, onClose }: TerminalViewProps) => {
   }, [fitTerminal]);
 
   const handleClose = () => {
-    send({ type: 'session:close', sessionId });
+    send({ type: "session:close", sessionId });
     onClose();
   };
+
+  if (headless) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div
+          ref={terminalRef}
+          className="min-h-0 flex-1 overflow-hidden p-2"
+          style={{ minHeight: "200px" }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col rounded-lg border border-lego-border bg-lego-darker">
@@ -31,7 +48,7 @@ export const TerminalView = ({ sessionId, onClose }: TerminalViewProps) => {
             Session
           </div>
           <div className="truncate font-mono text-sm text-lego-text">
-            {entry?.cliTool ?? '—'} · {sessionId.slice(0, 12)}…
+            {entry?.cliTool ?? "—"} · {sessionId.slice(0, 12)}…
           </div>
         </div>
         <button
@@ -45,7 +62,7 @@ export const TerminalView = ({ sessionId, onClose }: TerminalViewProps) => {
       <div
         ref={terminalRef}
         className="min-h-0 flex-1 overflow-hidden p-2"
-        style={{ minHeight: '200px' }}
+        style={{ minHeight: "200px" }}
       />
     </div>
   );

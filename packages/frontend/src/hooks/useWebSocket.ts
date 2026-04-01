@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
-import type { ClientMessage, ServerMessage } from '@ai-cli-manager/shared';
+import { useCallback, useEffect, useReducer, useState } from "react";
+import type { ClientMessage, ServerMessage } from "@ai-cli-manager/shared";
 
-export type WsConnectionStatus = 'connecting' | 'open' | 'closed' | 'error';
+export type WsConnectionStatus = "connecting" | "open" | "closed" | "error";
 
-type ServerMessageType = ServerMessage['type'];
+type ServerMessageType = ServerMessage["type"];
 
 type Handler = (message: ServerMessage) => void;
 
@@ -17,7 +17,7 @@ let reconnectTimer: number | null = null;
 let backoffMs = 1000;
 const maxBackoffMs = 30_000;
 
-let clientStatus: WsConnectionStatus = 'closed';
+let clientStatus: WsConnectionStatus = "connecting";
 
 function setClientStatus(next: WsConnectionStatus) {
   clientStatus = next;
@@ -25,7 +25,7 @@ function setClientStatus(next: WsConnectionStatus) {
 }
 
 function getWsUrl(): string {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
   return `${protocol}//${window.location.host}/ws`;
 }
 
@@ -54,24 +54,27 @@ function scheduleReconnect() {
 }
 
 function openSocket() {
-  if (socket?.readyState === WebSocket.OPEN || socket?.readyState === WebSocket.CONNECTING) {
+  if (
+    socket?.readyState === WebSocket.OPEN ||
+    socket?.readyState === WebSocket.CONNECTING
+  ) {
     return;
   }
 
-  setClientStatus('connecting');
+  setClientStatus("connecting");
   const ws = new WebSocket(getWsUrl());
   socket = ws;
 
   ws.onopen = () => {
     backoffMs = 1000;
-    setClientStatus('open');
+    setClientStatus("open");
   };
 
   ws.onmessage = (ev) => {
     try {
-      const data = typeof ev.data === 'string' ? ev.data : '';
+      const data = typeof ev.data === "string" ? ev.data : "";
       const parsed = JSON.parse(data) as ServerMessage;
-      if (parsed && typeof parsed === 'object' && 'type' in parsed) {
+      if (parsed && typeof parsed === "object" && "type" in parsed) {
         dispatchServerMessage(parsed);
       }
     } catch {
@@ -80,12 +83,12 @@ function openSocket() {
   };
 
   ws.onerror = () => {
-    setClientStatus('error');
+    setClientStatus("error");
   };
 
   ws.onclose = () => {
     socket = null;
-    setClientStatus('closed');
+    setClientStatus("closed");
     if (refCount > 0) {
       scheduleReconnect();
     }
@@ -110,7 +113,7 @@ function release() {
       socket.close();
       socket = null;
     }
-    setClientStatus('closed');
+    setClientStatus("closed");
   }
 }
 
@@ -149,22 +152,25 @@ export const useWebSocket = () => {
     sendRaw(message);
   }, []);
 
-  const subscribe = useCallback((type: ServerMessageType, callback: Handler) => {
-    let set = listenersByType.get(type);
-    if (!set) {
-      set = new Set();
-      listenersByType.set(type, set);
-    }
-    set.add(callback);
-    return () => {
-      const s = listenersByType.get(type);
-      if (!s) return;
-      s.delete(callback);
-      if (s.size === 0) {
-        listenersByType.delete(type);
+  const subscribe = useCallback(
+    (type: ServerMessageType, callback: Handler) => {
+      let set = listenersByType.get(type);
+      if (!set) {
+        set = new Set();
+        listenersByType.set(type, set);
       }
-    };
-  }, []);
+      set.add(callback);
+      return () => {
+        const s = listenersByType.get(type);
+        if (!s) return;
+        s.delete(callback);
+        if (s.size === 0) {
+          listenersByType.delete(type);
+        }
+      };
+    },
+    [],
+  );
 
   return {
     status: clientStatus,
