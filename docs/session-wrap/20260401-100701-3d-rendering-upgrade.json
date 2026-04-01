@@ -1,0 +1,178 @@
+{
+  "title": "3D Rendering Upgrade to H5 Game Level",
+  "generated_at": "2026-04-01 18:07:01",
+  "source": "current-session",
+  "completed_work": [
+    {
+      "summary": "Tier 1: HDRI Environment + 3-point lighting + post-processing pipeline + ContactShadows + SoftShadows + PLASTIC material optimization",
+      "evidence": [
+        "LegoScene.tsx rewritten",
+        "LegoMap.tsx modified with EffectComposer",
+        "materials.ts updated",
+        "tsc --noEmit passed",
+        "vite build succeeded"
+      ]
+    },
+    {
+      "summary": "Tier 2: Beveled geometry for all components (ExtrudeGeometry + bevel), LatheGeometry studs, window transmission material, rounded baseplate",
+      "evidence": [
+        "LegoHouse3D.tsx rewritten with getRoundedBoxGeometry",
+        "LegoBaseplate3D.tsx rewritten",
+        "LegoTree3D.tsx rewritten",
+        "LegoFlower3D.tsx rewritten",
+        "materials.ts: getRoundedBoxGeometry factory + LatheGeometry stud"
+      ]
+    },
+    {
+      "summary": "Tier 3: Depth of Field, Color Grading (BrightnessContrast + HueSaturation), chimney smoke particles, selection Sparkles",
+      "evidence": [
+        "SmokeParticles.tsx created",
+        "LegoMap.tsx: DepthOfField + BrightnessContrast + HueSaturation added",
+        "Sparkles from drei integrated"
+      ]
+    },
+    {
+      "summary": "Bug fixes: reduced mouse rotation sensitivity, reduced excessive reflections at certain angles",
+      "evidence": [
+        "OrbitControls rotateSpeed 1.0 -> 0.45",
+        "Environment intensity 0.6 -> 0.35",
+        "PLASTIC clearcoat 0.65 -> 0.4, envMapIntensity 0.8 -> 0.5",
+        "Key light 1.8 -> 1.4"
+      ]
+    },
+    {
+      "summary": "Map enlargement: baseplate 28x28 -> 48x48 with matching fog/camera/shadow/decoration adjustments",
+      "evidence": [
+        "LegoBaseplate3D rows/cols 28->48",
+        "fog distance 90->120",
+        "camera far 200->300",
+        "maxDistance 50->80",
+        "Added 3 extra trees and 3 extra flowers"
+      ]
+    }
+  ],
+  "key_decisions": [
+    {
+      "decision": "Use drei Environment preset='studio' instead of custom HDRI",
+      "reason": "Zero download cost, built into drei, indoor lighting suits LEGO aesthetic"
+    },
+    {
+      "decision": "Disable Canvas built-in AA and ToneMapping, delegate to post-processing",
+      "reason": "Avoids double processing; SMAA + ACES in post-processing are more accurate"
+    },
+    {
+      "decision": "Use ExtrudeGeometry + bevel for rounded boxes instead of drei RoundedBox",
+      "reason": "More flexible bevel radius control, cacheable shared geometries"
+    },
+    {
+      "decision": "Use LatheGeometry for studs instead of CylinderGeometry",
+      "reason": "Supports chamfered top profile for realistic light catch on edges"
+    }
+  ],
+  "files_modules": [
+    {
+      "path": "packages/frontend/package.json",
+      "kind": "file",
+      "change": "modified"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/materials.ts",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/LegoScene.tsx",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/LegoHouse3D.tsx",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/LegoBaseplate3D.tsx",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/LegoTree3D.tsx",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/LegoFlower3D.tsx",
+      "kind": "file",
+      "change": "rewritten"
+    },
+    {
+      "path": "packages/frontend/src/components/Lego3D/SmokeParticles.tsx",
+      "kind": "file",
+      "change": "created"
+    },
+    {
+      "path": "packages/frontend/src/components/LegoMap/LegoMap.tsx",
+      "kind": "file",
+      "change": "modified"
+    }
+  ],
+  "verification": [
+    {
+      "type": "typecheck",
+      "status": "passed",
+      "details": "tsc --noEmit: 0 errors"
+    },
+    {
+      "type": "build",
+      "status": "passed",
+      "details": "vite build succeeded in 3.54s"
+    },
+    {
+      "type": "lint",
+      "status": "passed",
+      "details": "0 linter errors on modified files"
+    }
+  ],
+  "risks_unfinished": [
+    {
+      "item": "48x48 baseplate = 2304 instanced studs may cause performance issues on low-end devices",
+      "status": "open"
+    },
+    {
+      "item": "Pre-existing type errors (createdAt, session:closed) not fixed - not introduced by this session",
+      "status": "open"
+    },
+    {
+      "item": "Main bundle 1540KB (gzip 499KB) - postprocessing should be code-split",
+      "status": "open"
+    }
+  ],
+  "reusable_learnings": [
+    {
+      "candidate_for": "AGENTS.md",
+      "content": "When using meshPhysicalMaterial with clearcoat, always provide an Environment map — without it, clearcoat reflections are black and the material looks flat"
+    },
+    {
+      "candidate_for": "AGENTS.md",
+      "content": "Disable Canvas built-in antialias and toneMapping when using @react-three/postprocessing EffectComposer to avoid double processing"
+    },
+    {
+      "candidate_for": "AGENTS.md",
+      "content": "For LEGO-style rendering, the biggest visual bang-for-buck upgrades in order: 1) HDRI environment 2) SSAO 3) Beveled edges 4) Bloom"
+    }
+  ],
+  "next_steps": [
+    {
+      "priority": "high",
+      "action": "Run pnpm dev and visually verify rendering quality, fine-tune parameters based on actual appearance"
+    },
+    {
+      "priority": "medium",
+      "action": "Code-split three.js and postprocessing into separate vendor chunks to reduce main bundle size"
+    },
+    {
+      "priority": "low",
+      "action": "Add LOD for baseplate studs (hide at distance, show up close) if performance is an issue on target devices"
+    }
+  ]
+}

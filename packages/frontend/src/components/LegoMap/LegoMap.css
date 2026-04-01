@@ -33,6 +33,29 @@
   cursor: grabbing;
 }
 
+.lego-map-viewport-3d {
+  cursor: default;
+}
+
+.lego-map-viewport-3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.lego-3d-label {
+  max-width: 120px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
 .lego-map-canvas {
   position: absolute;
   top: 0;
@@ -131,28 +154,39 @@
   height: 140%;
   margin-left: -70%;
   margin-top: -70%;
-  border-radius: 8px;
+  border-radius: 6px;
   background-color: var(--lego-base-green);
   background-image:
-    radial-gradient(circle at 1px 1px, var(--lego-grid-dot) 1px, transparent 0),
-    linear-gradient(90deg, var(--lego-grid-line) 1px, transparent 1px),
-    linear-gradient(var(--lego-grid-line) 1px, transparent 1px),
-    repeating-linear-gradient(
-      135deg,
-      transparent,
-      transparent 18px,
-      rgba(0, 0, 0, 0.04) 18px,
-      rgba(0, 0, 0, 0.04) 19px
-    );
-  background-size:
-    24px 24px,
-    48px 48px,
-    48px 48px,
-    auto;
+    /* Stud highlight (top-left specular dot) */
+    radial-gradient(
+      circle at 10px 10px,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.04) 12%,
+      transparent 13%
+    ),
+    /* Stud body circle */
+    radial-gradient(
+        circle at 12px 12px,
+        var(--lego-base-green-light) 0%,
+        var(--lego-base-green-light) 14%,
+        var(--lego-base-green-dark) 15%,
+        var(--lego-base-green-dark) 17%,
+        transparent 18%
+      ),
+    /* Stud drop shadow */
+    radial-gradient(
+        circle at 12px 13.5px,
+        rgba(0, 0, 0, 0.1) 0%,
+        rgba(0, 0, 0, 0.06) 16%,
+        transparent 18%
+      );
+  background-size: 24px 24px;
   box-shadow:
-    0 0 0 3px var(--lego-base-green-dark),
+    0 0 0 4px var(--lego-base-green-dark),
+    0 4px 0 4px rgba(0, 0, 0, 0.25),
     0 24px 48px rgba(0, 0, 0, 0.55),
-    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .lego-grid {
@@ -240,8 +274,8 @@
 .lego-deco-tree {
   position: absolute;
   z-index: 0;
-  width: 22px;
-  height: 36px;
+  width: 28px;
+  height: 44px;
   pointer-events: none;
 }
 
@@ -249,33 +283,52 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  bottom: 0;
   transform: translateX(-50%);
-  width: 8px;
-  height: 14px;
-  background: linear-gradient(90deg, #3d2914, #5c3d1e);
+  width: 7px;
+  height: 18px;
+  background: linear-gradient(
+    90deg,
+    #3d2914 0%,
+    #6b4423 35%,
+    #7a5230 50%,
+    #6b4423 65%,
+    #3d2914 100%
+  );
   border-radius: 2px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    0 2px 3px rgba(0, 0, 0, 0.3);
 }
 
 .lego-deco-tree::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: 14px;
   transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 16px solid transparent;
-  border-right: 16px solid transparent;
-  border-bottom: 26px solid #15803d;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  width: 26px;
+  height: 26px;
+  background: radial-gradient(
+    circle at 38% 35%,
+    #34d058 0%,
+    #22a847 25%,
+    #15803d 55%,
+    #0d6b30 80%,
+    #0a5225 100%
+  );
+  border-radius: 50%;
+  box-shadow:
+    inset -3px -4px 6px rgba(0, 0, 0, 0.25),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.08),
+    0 3px 6px rgba(0, 0, 0, 0.35);
 }
 
 .lego-deco-flower {
   position: absolute;
   z-index: 0;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   pointer-events: none;
 }
 
@@ -284,11 +337,23 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle, #f472b6 35%, #ec4899 36%, transparent 37%),
-    radial-gradient(circle at 30% 30%, #fde047 0 25%, transparent 26%);
+    /* Center stud */
+    radial-gradient(
+      circle at 50% 50%,
+      #fde047 0%,
+      #fbbf24 22%,
+      transparent 24%
+    ),
+    /* Petal 1 - top */
+    radial-gradient(circle at 50% 22%, #f472b6 0%, #ec4899 20%, transparent 22%),
+    /* Petal 2 - bottom */
+    radial-gradient(circle at 50% 78%, #f472b6 0%, #db2777 20%, transparent 22%),
+    /* Petal 3 - left */
+    radial-gradient(circle at 22% 50%, #f472b6 0%, #ec4899 20%, transparent 22%),
+    /* Petal 4 - right */
+    radial-gradient(circle at 78% 50%, #f472b6 0%, #db2777 20%, transparent 22%);
   border-radius: 50%;
-  transform: rotate(0deg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
 }
 
 .lego-deco-flower::after {
@@ -296,26 +361,44 @@
   position: absolute;
   left: 50%;
   top: 100%;
-  width: 2px;
-  height: 8px;
-  margin-left: -1px;
-  background: #166534;
-  border-radius: 1px;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  background: linear-gradient(90deg, #14532d, #22863a, #14532d);
+  border-radius: 1.5px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .lego-path {
   position: absolute;
   z-index: 0;
-  height: 12px;
-  border-radius: 6px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(234, 179, 8, 0.25) 0 10px,
-    rgba(0, 0, 0, 0.12) 10px 14px
-  );
-  opacity: 0.55;
+  height: 14px;
+  border-radius: 3px;
+  background:
+    /* Stud dots on bricks */
+    radial-gradient(
+      circle at 5px 7px,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 14%,
+      transparent 16%
+    ),
+    /* Brick pattern */
+    repeating-linear-gradient(
+        90deg,
+        rgba(194, 154, 72, 0.35) 0px,
+        rgba(194, 154, 72, 0.35) 11px,
+        rgba(0, 0, 0, 0.18) 11px,
+        rgba(0, 0, 0, 0.18) 12.5px
+      );
+  background-size:
+    12.5px 14px,
+    auto;
+  opacity: 0.65;
   pointer-events: none;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .lego-add-overlay {

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Wrap"
+  short_description: "Summarize completed session outcomes and next steps."
+  default_prompt: "Use $session-wrap to close this session with a structured summary."

@@ -28,6 +28,13 @@ const legoTheme = {
   brightWhite: "#F8FAFC",
 };
 
+const MAX_CACHE_SIZE = 256 * 1024;
+const outputCache = new Map<string, string>();
+
+export function clearTerminalCache(sessionId: string) {
+  outputCache.delete(sessionId);
+}
+
 export const useTerminal = (sessionId: string) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<Terminal | null>(null);
@@ -60,12 +67,18 @@ export const useTerminal = (sessionId: string) => {
       fontFamily: "var(--font-family-mono), monospace",
       fontSize: 13,
       theme: legoTheme,
+      scrollback: 5000,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(container);
     instanceRef.current = term;
     fitAddonRef.current = fit;
+
+    const cached = outputCache.get(sessionId);
+    if (cached) {
+      term.write(cached);
+    }
 
     requestAnimationFrame(() => {
       if (!container.clientWidth || !container.clientHeight) return;
@@ -88,12 +101,29 @@ export const useTerminal = (sessionId: string) => {
     const unsubOut = subscribe("session:output", (msg) => {
       if (msg.type === "session:output" && msg.sessionId === sessionId) {
         term.write(msg.data);
+        let buf = (outputCache.get(sessionId) ?? "") + msg.data;
+        if (buf.length > MAX_CACHE_SIZE) {
+          buf = buf.slice(buf.length - MAX_CACHE_SIZE);
+        }
+        outputCache.set(sessionId, buf);
       }
     });
 
     const unsubErr = subscribe("session:error", (msg) => {
       if (msg.type === "session:error" && msg.sessionId === sessionId) {
-        term.write(`\r\n\x1b[31m${msg.error}\x1b[0m\r\n`);
+        const errLine = `\r\n\x1b[31m${msg.error}\x1b[0m\r\n`;
+        term.write(errLine);
+        let buf = (outputCache.get(sessionId) ?? "") + errLine;
+        if (buf.length > MAX_CACHE_SIZE) {
+          buf = buf.slice(buf.length - MAX_CACHE_SIZE);
+        }
+        outputCache.set(sessionId, buf);
+      }
+    });
+
+    const unsubClose = subscribe("session:closed", (msg) => {
+      if (msg.type === "session:closed" && msg.sessionId === sessionId) {
+        outputCache.delete(sessionId);
       }
     });
 
@@ -136,6 +166,7 @@ export const useTerminal = (sessionId: string) => {
       ro.disconnect();
       unsubOut();
       unsubErr();
+      unsubClose();
       d.dispose();
       term.dispose();
       instanceRef.current = null;

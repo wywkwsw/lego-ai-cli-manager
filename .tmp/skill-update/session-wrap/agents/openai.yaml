@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Wrap"
+  short_description: "Wrap sessions and save JSON handoff summaries."
+  default_prompt: "Use $session-wrap to close this session and save a JSON summary under docs/session-wrap."

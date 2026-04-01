@@ -7,18 +7,31 @@
   align-items: center;
 }
 
+.lego-character svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+  transition:
+    filter 0.15s ease-out,
+    transform 0.15s ease-out;
+}
+
 .lego-character:hover svg {
-  filter: brightness(1.12);
+  filter: brightness(1.1) saturate(1.05)
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
 }
 
 .lego-character-shadow {
   position: absolute;
-  bottom: -3px;
+  bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 50%;
-  height: 6px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.35) 0%, transparent 70%);
+  width: 55%;
+  height: 7px;
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.15) 40%,
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
 }
